@@ -54,6 +54,37 @@ class VerifySpeedTest extends TestCase
         VerifySpeed::validateOtp('1234567', 'verification-key');
     }
 
+    public function testCreateVerificationWorksWithoutClientIp(): void
+    {
+        $this->respondWith(['methodName' => 'sms-otp', 'verificationKey' => 'key']);
+
+        $result = VerifySpeed::createVerification('sms-otp', language: 'en', phoneNumber: '+9647701234567');
+
+        $this->assertSame('key', $result->getVerificationKey());
+        $this->assertCreateRequestSent();
+    }
+
+    public function testCreateVerificationStillAcceptsClientIpButDoesNotSendIt(): void
+    {
+        $this->respondWith(['methodName' => 'sms-otp', 'verificationKey' => 'key']);
+
+        VerifySpeed::createVerification('sms-otp', '203.0.113.7', 'en', '+9647701234567');
+
+        $this->assertCreateRequestSent();
+    }
+
+    private function assertCreateRequestSent(): void
+    {
+        $this->assertCount(1, $this->sent);
+        $request = $this->sent[0]['request'];
+        $this->assertSame('test-server-key', $request->getHeaderLine('server-key'));
+        $this->assertFalse($request->hasHeader('client-ipv4-address'));
+        $this->assertSame(
+            ['methodName' => 'sms-otp', 'language' => 'en', 'phoneNumber' => '+9647701234567'],
+            json_decode((string) $request->getBody(), true)
+        );
+    }
+
     private function respondWith(array $body): void
     {
         $stack = HandlerStack::create(new MockHandler([new Response(200, [], json_encode($body))]));
