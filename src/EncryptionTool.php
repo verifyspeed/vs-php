@@ -51,7 +51,8 @@ class EncryptionTool
         }
 
         try {
-            $dateOfVerification = new \DateTimeImmutable($parts[1]);
+            // The API writes this date in UTC without a time zone marker.
+            $dateOfVerification = new \DateTimeImmutable($parts[1], new \DateTimeZone('UTC'));
         } catch (\Exception) {
             throw new \InvalidArgumentException('The date of verification part of the token is invalid');
         }

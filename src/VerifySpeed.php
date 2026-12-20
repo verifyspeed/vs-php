@@ -135,8 +135,8 @@ class VerifySpeed
             throw new \InvalidArgumentException('OTP code is required');
         }
 
-        if (strlen($code) > 5) {
-            throw new \InvalidArgumentException('OTP code must be at most 5 characters');
+        if (strlen($code) > 6) {
+            throw new \InvalidArgumentException('OTP code must be at most 6 characters');
         }
 
         if (trim($verificationKey) === '') {
