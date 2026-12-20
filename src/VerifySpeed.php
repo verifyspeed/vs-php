@@ -70,9 +70,19 @@ class VerifySpeed
         }
     }
 
+    /**
+     * Creates a verification for the given method.
+     *
+     * @param string|null $clientIpv4Address Deprecated: the API no longer uses it, so it is ignored.
+     *                                       Use named arguments to skip it.
+     * @param string|null $phoneNumber Required for OTP methods, in E.164 format
+     *
+     * @throws \InvalidArgumentException When an argument is missing or invalid
+     * @throws \RuntimeException When the server key is not set or the request fails
+     */
     public static function createVerification(
         string $methodName,
-        string $clientIpv4Address,
+        ?string $clientIpv4Address = null,
         ?string $language = null,
         ?string $phoneNumber = null
     ): VerificationResult {
@@ -80,10 +90,6 @@ class VerifySpeed
 
         if (!$methodName) {
             throw new \InvalidArgumentException('Method name is required');
-        }
-
-        if (!$clientIpv4Address) {
-            throw new \InvalidArgumentException('Client IPv4 address is required');
         }
 
         if (self::isOtpMethod($methodName)) {
@@ -107,7 +113,6 @@ class VerifySpeed
             $response = self::getHttpClient()->post('verifications/create', [
                 'headers' => [
                     'server-key' => self::$serverKey,
-                    'client-ipv4-address' => $clientIpv4Address,
                 ],
                 'json' => $body,
             ]);
@@ -135,8 +140,8 @@ class VerifySpeed
             throw new \InvalidArgumentException('OTP code is required');
         }
 
-        if (strlen($code) > 5) {
-            throw new \InvalidArgumentException('OTP code must be at most 5 characters');
+        if (strlen($code) > 6) {
+            throw new \InvalidArgumentException('OTP code must be at most 6 characters');
         }
 
         if (trim($verificationKey) === '') {
